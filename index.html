@@ -336,7 +336,21 @@ body.game-motion :is(#homeModes,#extraModes,#controls) button:active{transform:s
 #updateEntries21 details{padding:7px;border-bottom:1px solid #7354a6}
 #updateEntries21 summary{font-weight:bold;cursor:pointer}
 #updateEntries21 li{padding:.2em 0;line-height:1.35}
-</style><meta name="snova-turnstile-site-key" content="0x4AAAAAAGTfJUrruzjMiEo-"></head><body class="home-active"><header id="gameHeader">
+</style><meta name="snova-turnstile-site-key" content="0x4AAAAAAGTfJUrruzjMiEo-"><style>canvas.gear-art{width:42px;height:42px;display:block;margin:auto;background:#221a36;border:1px solid #776298;image-rendering:pixelated;border-radius:5px}
+.friend-card{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.45rem;padding:.65rem}.friend-card input{width:18ch;user-select:all;-webkit-user-select:all}
+.second-close{display:block;margin:5px 5px 5px auto}dialog.game-dialog>header{position:sticky;top:0;z-index:2;background:#211632}
+@media(orientation:landscape) and (max-height:540px){
+body:not(.home-active){max-width:none;padding-inline:max(6px,env(safe-area-inset-left)) max(6px,env(safe-area-inset-right))}
+body:not(.home-active) :is(#novaDeck,#lootLegend,#menu){display:none}
+body:not(.home-active) #missionView{position:relative;min-height:0}
+#missionView #arenaWrap{margin-inline:18%;min-height:0}
+#missionView #controls{position:absolute;inset:0;width:100%;max-width:none;display:flex;justify-content:space-between;align-items:center;pointer-events:none;padding-inline:1%}
+#controls #stick,#controls .actions{pointer-events:auto}
+#controls .actions{max-width:17%;gap:3px}#controls .actions button{min-height:32px;padding:3px;font-size:clamp(9px,1.7vw,14px)}
+#missionView #stick{width:min(15vw,110px);height:min(15vw,110px)}
+dialog.game-dialog{max-height:92dvh;overflow:auto}
+}
+</style></head><body class="home-active"><header id="gameHeader">
   <div class="brand"><h2>S-NOVA</h2><span>Digital Odyssey</span></div>
   <button type="button" id="profileBtn" aria-expanded="false"><span id="badgeInitial" aria-hidden="true"></span><img id="badgeAvatar" hidden alt=""><span id="badgeName"></span></button>
   <button type="button" id="missionSettings" aria-controls="settings" aria-expanded="false" data-copy="missionPause">Pause</button>
@@ -407,7 +421,7 @@ body.game-motion :is(#homeModes,#extraModes,#controls) button:active{transform:s
 <div class="rank-head"><span data-copy="scorePilot">Pilot</span><span data-copy="scoreResult">Score</span><span data-copy="scorePlay">Where earned</span></div>
 <p id="leaderboardStatus" role="status"></p><ol id="leaderboardList"></ol><p id="scoreQueueStatus" role="status"></p><button id="scoresGoOnline" type="button" data-copy="scoresConnect" hidden>Connect to publish your scores</button>
 </section><section id="personalRecords"></section><section id="sectorTwoRecords"></section></div><div id="shop" hidden><h3 data-game-text="Nova Upgrade Shop">Nova Upgrade Shop</h3><p id="shopWallet" class="wallet-balance" aria-live="polite"></p><button type="button" id="openGearShop" data-copy="gearShop">Gear shop</button><div id="offers"></div><button id="closeShop" data-game-text="Resume">Resume</button></div><div id="profile" hidden><h3 data-game-text="Player Profile">Player Profile</h3>
-<div class="profile-tabs"><button id="profileOverviewTab" type="button" aria-pressed="true" aria-controls="profileOverview" data-copy="overviewTab">Overview</button><button id="profileCustomizeTab" type="button" aria-pressed="false" aria-controls="profileCustomize" data-copy="customizeTab">Customize</button><button id="profileStatsTab" type="button" aria-pressed="false" aria-controls="profileNumbers" data-copy="statsTab">Stats</button><button id="profileHistoryTab" type="button" aria-pressed="false" aria-controls="profileMatchHistory" data-copy="matchHistory">Match History</button></div><section id="profileOverview"><section id="campaignBadges"></section><section id="accountPanel">
+<div class="friend-card"><label for="myFriendCode" data-copy="friendCodeNew">My friend code</label><input id="myFriendCode" placeholder="…" readonly><button id="copyFriendCode" disabled data-copy="copyCodeNew">Copy</button></div><div class="profile-tabs"><button id="profileOverviewTab" type="button" aria-pressed="true" aria-controls="profileOverview" data-copy="overviewTab">Overview</button><button id="profileCustomizeTab" type="button" aria-pressed="false" aria-controls="profileCustomize" data-copy="customizeTab">Customize</button><button id="profileStatsTab" type="button" aria-pressed="false" aria-controls="profileNumbers" data-copy="statsTab">Stats</button><button id="profileHistoryTab" type="button" aria-pressed="false" aria-controls="profileMatchHistory" data-copy="matchHistory">Match History</button></div><section id="profileOverview"><section id="campaignBadges"></section><section id="accountPanel">
 <details id="progressToggle21" class="settings-group"><summary data-copy="progression">Pilot progression</summary>
 <strong id="pilotProgressTitle"></strong><p id="pilotXpText"></p><progress id="pilotXpMeter" max="500" value="0" aria-labelledby="pilotXpText"></progress>
 <p id="pilotNextUnlock"></p><ul id="pilotUnlocks"></ul>
@@ -1043,7 +1057,7 @@ function reset(advanceTo=0) {
     $(btn).setAttribute("aria-expanded","false");
   }
   wallet();p={x:65,y:H/2};E=[];B=[];I=[];F=[];
-  cachedRunGear=equipmentStats();
+  cachedRunGear=equipmentStats();cachedRunGear.fang=wearsFang();p.fangNext=4;p.fangAt=-10;
   initSoloCaps21();
   hp=soloCaps21().maxHealth;shield=cachedRunGear.barrier;secondsSinceHit=0;
   heat=kills=score=power=speed=elapsed=delay=0;
@@ -1277,6 +1291,7 @@ if(aimed&&!charging&&(auto||held.fire.size||keys.has(" "))&&delay<=0){
 }
 if(state==="play")rechargeShield(dt);
 processHoles(soloHoles,E,"h",elapsed,dt);
+if(cachedRunGear?.fang)fangSweep(p,elapsed,E,"h",shotDamage(),soloFeedback,(e,d)=>e.story?storyDragonDamage(e,d):d*stationArmor(e));
 if(infiniteRun){infiniteRun.elapsed=elapsed;updateSpecials(infiniteRun,p,E,"h",stationArmor);}
 for(const e of E)if(e.h>0){
   if(e.story)updateGrandDragon(e);
@@ -1297,7 +1312,7 @@ if(infiniteRun?.kind==="storyVoyage"&&infiniteRun.rewardUntil>elapsed){
   g.save();g.font="bold 12px system-ui";g.fillStyle="#ffe38a";g.fillText(lastStoryReward,12,H-25);g.restore();
 }
 
-for(let f of F)ring(f.x,f.y,48,"#ff7766");if(slide)for(let i=5;i>0;i--)orb(p.x-dx*i*9,p.y-dy*i*9,9,effectColors().trail);drawBarrierAura21(p,shield,guardAura21());drawHero(p,shield);if(charging)ring(p.x,p.y,15+charge*5,"#eee0ff");drawPilotBars(p,hp,shield,soloCaps21().maxHealth,soloCaps21().maxShield);
+for(let f of F)ring(f.x,f.y,48,"#ff7766");if(slide)for(let i=5;i>0;i--)orb(p.x-dx*i*9,p.y-dy*i*9,9,effectColors().trail);drawBarrierAura21(p,shield,guardAura21());drawHero(p,shield);if(cachedRunGear?.fang)drawFang(p,elapsed);if(charging)ring(p.x,p.y,15+charge*5,"#eee0ff");drawPilotBars(p,hp,shield,soloCaps21().maxHealth,soloCaps21().maxShield);
 for(let e of E){if(e.story){drawGrandDragon(e,now);continue;}e.c=enemyColor(e.type,e.baseColor??=e.c);if(e.type==="artillery"){g.fillStyle=e.c;g.fillRect(e.x-15,e.y-15,30,30)}else if(e.type==="hunter"){g.save();g.translate(e.x,e.y);g.rotate(e.angle);g.fillStyle=e.c;g.beginPath();g.moveTo(15,0);g.lineTo(-10,-10);g.lineTo(-10,10);g.closePath();g.fill();g.restore()}else{orb(e.x,e.y,e.r,e.c);orb(e.x,e.y,e.r*.45,"#72213d");if(e.dragon)drawDragonBoss(e);if(missionSector===3&&e.type==="boss")ring(e.x,e.y,e.r+4,e.exposed?"#ffda68":"#75dcff")}g.fillStyle="#35264e";g.fillRect(e.x-e.r,e.y-e.r-8,e.r*2,4);g.fillStyle=e.c;g.fillRect(e.x-e.r,e.y-e.r-8,e.r*2*Math.max(0,e.h)/e.max,4)}
 let t=target();if(t&&state==="play"&&(auto||charging||held.fire.size))ring(t.x,t.y,t.r+6,"#d2afff");for(const b of B){drawDragonTrail21(b,now);orb(b.x,b.y,b.r,b.c);}g.fillStyle="#3d2d55";g.fillRect(10,H-15,100,5);g.fillStyle=locked?"#ff536b":"#b78aff";g.fillRect(10,H-15,heat,5);g.fillStyle="#d9baff";g.font="12px system-ui";g.textAlign="right";g.fillText(E.some(enemy=>enemy.dragon)?copy("cosmicDragon"):infiniteRun?(infiniteRun.kind==="infinite"?infiniteMapName(infiniteRun.mapIndex,missionSector):(infiniteRun.kind==="storyVoyage"?storyLabel(infiniteRun.level):copy(infiniteRun.kind)))+" · "+gameText("WAVE")+" "+wave:boss?(missionSector===3?stationBossLabel():missionSector===2?gameText("Meteor Warden"):gameText("CORE GUARDIAN")):kills>=missionSectors[missionSector].goal?gameText("CLEAR REMAINING"):gameText("WAVE")+" "+wave,W-10,15);
 $("charge").textContent=charging?"CHARGE "+Math.round(charge*50)+"%":gameText("NOVA CHARGE");for(let [k,v] of Object.entries({Hp:soloCaps21().maxHealth===100?Math.ceil(hp):Math.ceil(hp)+"/"+soloCaps21().maxHealth,Shield:soloCaps21().maxShield===100?Math.floor(shield):Math.floor(shield)+"/"+soloCaps21().maxShield,Heat:locked?"HOT":Math.round(heat)+"%",Kills:kills,Time:time(elapsed),Score:score,Power:power+(infiniteRun?"/10":"/5"),Magnet:magnet+(infiniteRun?"/10":"/5"),Speed:speed+(infiniteRun?"/10":"/5"),Wave:boss?"CORE":wave}))$("hud"+k).textContent=v;$("barHp").style.width=100*hp/soloCaps21().maxHealth+"%";$("barShield").style.width=100*shield/soloCaps21().maxShield+"%";$("barHeat").style.width=heat+"%";
@@ -1916,10 +1931,13 @@ async function refreshAccount() {
   $("accountCloud").hidden = !linked;
   $("saveName").disabled = !linked;
   $("displayName").readOnly = !linked;
+  $("myFriendCode").value=coopText("Connect your pilot to see your code","Conecta tu piloto para ver tu código");$("copyFriendCode").disabled=true;
   if (session) {
     const profile = await lobbyResult(client.rpc("ensure_guest_profile"));
     syncScoreQueue();
     badgeOnlineName = profile.display_name;
+    $("myFriendCode").value=profile.display_name+" #"+profile.arcade_id;
+    $("copyFriendCode").disabled=false;
     renderProfileBadge();
     $("displayName").value = profile.display_name;
     if (lobbyPlayer?.id === profile.id) lobbyPlayer = profile;
@@ -2297,6 +2315,7 @@ function updateCoopArena(arena, inputs, dt) {
     if(player.hp<=0) return;
     const input=inputs[i]||{};
     const upgrades=player.upgrades,gear=upgrades.gear||emptyGearStats();
+    if(upgrades.fang)fangSweep(player,arena.elapsed,arena.enemies,"hp",coOpShot(arena,player),player.feedback,(e,d)=>d*coopArmor(arena,e));
     if(!player.spawnGearApplied&&upgrades.gear){
       player.maxHealth=100+(upgrades.maxHealthBonus||0);
       player.maxShield=100+(upgrades.maxShieldBonus||0);
@@ -2511,11 +2530,11 @@ function sendCoop(connection,event,payload) {
   connection.channel.send({type:"broadcast",event,payload}).catch(()=>{});
 }
 function coopUpgradeInput() {
-  return {damage:activeUpgrade("damage"),velocity:activeUpgrade("velocity"),thermal:activeUpgrade("thermal"),gear:equipmentStats(),pilotLevel:pilotLevel(),twinLevel:combatChipLevel21("twinPulse"),holeLevel:combatChipLevel21("blackHole"),aura:guardAura21(),maxHealthBonus:maxChipBonus21("vitality"),maxShieldBonus:maxChipBonus21("barrierChip"),damageBoost:activeUpgrade("damage")&&progress.chipMastery?.damage?chipMasteryBoost("damage"):0,velocityBoost:chipMasteryBoost("velocity"),thermalBoost:chipMasteryBoost("thermal"),regenBoost:chipMasteryBoost("shieldRegen"),twinBoost:chipMasteryBoost("twinPulse"),holeBoost:chipMasteryBoost("blackHole"),shieldRegen:Boolean(activeUpgrade("shieldRegen")),twinPulse:Boolean(activeUpgrade("twinPulse")),blackHole:Boolean(activeUpgrade("blackHole"))};
+  return {fang:wearsFang(),damage:activeUpgrade("damage"),velocity:activeUpgrade("velocity"),thermal:activeUpgrade("thermal"),gear:equipmentStats(),pilotLevel:pilotLevel(),twinLevel:combatChipLevel21("twinPulse"),holeLevel:combatChipLevel21("blackHole"),aura:guardAura21(),maxHealthBonus:maxChipBonus21("vitality"),maxShieldBonus:maxChipBonus21("barrierChip"),damageBoost:activeUpgrade("damage")&&progress.chipMastery?.damage?chipMasteryBoost("damage"):0,velocityBoost:chipMasteryBoost("velocity"),thermalBoost:chipMasteryBoost("thermal"),regenBoost:chipMasteryBoost("shieldRegen"),twinBoost:chipMasteryBoost("twinPulse"),holeBoost:chipMasteryBoost("blackHole"),shieldRegen:Boolean(activeUpgrade("shieldRegen")),twinPulse:Boolean(activeUpgrade("twinPulse")),blackHole:Boolean(activeUpgrade("blackHole"))};
 }
 function coopIncomingUpgrades(value) {
   const level=key=>Number.isInteger(value?.[key])?clamp(value[key],0,chipLevelCap):0;
-  return {damage:level("damage"),velocity:level("velocity"),thermal:level("thermal"),gear:normalizedEquipment(value?.gear),pilotLevel:tierValue(value?.pilotLevel,1,1000),twinLevel:tierValue(value?.twinLevel,0,5),holeLevel:tierValue(value?.holeLevel,0,5),aura:value?.aura===true,maxHealthBonus:tierValue(value?.maxHealthBonus,0,70),maxShieldBonus:tierValue(value?.maxShieldBonus,0,70),damageBoost:tierValue(value?.damageBoost,0,64),velocityBoost:tierValue(value?.velocityBoost,0,64),thermalBoost:tierValue(value?.thermalBoost,0,64),regenBoost:tierValue(value?.regenBoost,0,64),twinBoost:tierValue(value?.twinBoost,0,64),holeBoost:tierValue(value?.holeBoost,0,64),shieldRegen:value?.shieldRegen===true,twinPulse:value?.twinPulse===true,blackHole:value?.blackHole===true};
+  return {fang:value?.fang===true,damage:level("damage"),velocity:level("velocity"),thermal:level("thermal"),gear:normalizedEquipment(value?.gear),pilotLevel:tierValue(value?.pilotLevel,1,1000),twinLevel:tierValue(value?.twinLevel,0,5),holeLevel:tierValue(value?.holeLevel,0,5),aura:value?.aura===true,maxHealthBonus:tierValue(value?.maxHealthBonus,0,70),maxShieldBonus:tierValue(value?.maxShieldBonus,0,70),damageBoost:tierValue(value?.damageBoost,0,64),velocityBoost:tierValue(value?.velocityBoost,0,64),thermalBoost:tierValue(value?.thermalBoost,0,64),regenBoost:tierValue(value?.regenBoost,0,64),twinBoost:tierValue(value?.twinBoost,0,64),holeBoost:tierValue(value?.holeBoost,0,64),shieldRegen:value?.shieldRegen===true,twinPulse:value?.twinPulse===true,blackHole:value?.blackHole===true};
 }
 async function joinCoopRoom(room) {
   if(coopJoining||coopConnection) return;
@@ -2673,7 +2692,7 @@ function renderCoop(conn,age) {
   for(const player of arena.players) {
     if(player.hp<=0) continue;
     drawBarrierAura21(player,player.shield,auraEnabled21(player));
-    drawHero(player,player.shield,player===local);
+    drawHero(player,player.shield,player===local);if(player.upgrades?.fang)drawFang(player,arena.elapsed);
     drawPilotBars(player,player.hp,player.shield,player.maxHealth,player.maxShield);
     if(player.charge>0) ring(player.x,player.y,15+player.charge*5,"#eee0ff");
   }
@@ -4847,11 +4866,11 @@ $("crewStart").onclick=()=>manageCrew("start",{rid:crewRoom.id});
 $("crewLeave").onclick=()=>manageCrew("leave",{rid:crewRoom.id});
 $("crewShare").onclick=async()=>{
   if(!crewRoom)return;
-  const text="S-NOVA · "+copy("crewCode")+" "+crewRoom.code+"\n"+location.href.split("#")[0].split("?")[0];
+  const link=new URL(location.pathname,location.origin);link.searchParams.set("raid",crewRoom.code);const text=link.href;
   try{
-    if(navigator.share)await navigator.share({text});
+    if(navigator.share)await navigator.share({title:"S-Nova · Raid",url:text});
     else{await navigator.clipboard.writeText(text);setCrewStatus("crewCopied");}
-  }catch(error){if(error.name!=="AbortError")$("crewRoomCode").focus();}
+  }catch(error){if(error.name!=="AbortError")window.prompt(copy("crewShare"),text);}
 };
 for(const option of $("multiplayerRoute").options)$("crewRoute").append(option.cloneNode(true));
 for(const option of $("multiplayerDifficulty").options)$("crewDifficulty").append(option.cloneNode(true));
@@ -5031,12 +5050,12 @@ function validGearItem(item){
     &&Number.isInteger(item.level)&&item.level>=1&&item.level<=5&&Number.isInteger(item.prestige)&&item.prestige>=0&&item.prestige<=10;
 }
 const emptyGearStats=()=>({attack:0,cadence:0,defense:0,barrier:0,regen:0,move:0});
-function equipmentStats(){
+function equipmentStats(worn=gearWorn()){
   const stats={attack:0,cadence:0,defense:0,barrier:0,regen:0,move:0};
   if(!gearSlots)return stats;
   const seen=new Set();
   for(const slot of Object.keys(gearSlots)){
-    const id=gearWorn()[slot];
+    const id=worn[slot];
     if(!id||seen.has(id))continue;
     const item=gearBag().find(entry=>entry?.id===id);
     if(!validGearItem(item)||!gearCatalog[item.kind].slots.includes(slot))continue;
@@ -5071,6 +5090,59 @@ function chipMasteryBoost(key){
 function effectiveTwinDamage(upgrades){
   return .6+.008*clamp(Number(upgrades?.twinBoost)||0,0,54);
 }
+function gearArt(kind){
+  const silhouettes={
+    fang:[".........LL","........LPL",".......LPPL","......LPPD.",".....LPPL..","...GLLPD...","....GPL....","...HGGGG...","..HH..G....",".GH........","GG........."],
+    sword:[".........LL","........LBL",".......LBD.","......LBD..",".....LBD...","..G.LBD....","...GBD.....","...HGGG....","..HH..G....",".GH........","GG........."],
+    gun:["...........","......G....",".DLLLLLLLLD","DBBBBBBBBBD",".DHHBDDDDD.","..HHD.GD...","..HHDDD....",".HHD.......",".DD........"],
+    shield:["....GGG....",".GGGBLBGGG.",".DBBBLBBBD.",".DBBLLLBBD.",".DBBGLGBBD.","..DBBLBBD..","..DBBLBBD..","...DBLBD...","....DLD....",".....G....."],
+    head:["...DLLLD...","..DBBLBBD..",".DBBBLBBBD.",".DBBBBBBBD.",".DLLLLLLLD.",".DBDDDDDBD.",".DB.....BD.","..D.....D.."],
+    chest:[".GGB...BGG.",".DBBBBBBBD.","DBBLLLLBBBD","D.DBGLGBD.D","..DBBLBBD..","..DBBBBBD..","...DG G D..".replaceAll(" ","B"),"...DDDDD..."],
+    arms:["..DD...DD..",".LBBD.DBBD.",".DBBD.DBBD.",".DLBD.DLBD.","..BBD..BBD.","..DGD..DGD."],
+    hands:[".G.G...G.G.",".BGBD.DBGB.",".BBBD.DBBB.","DBBBD.DBBBD",".DLLD.DLLD.","..DD...DD.."],
+    legs:["..GGGGGGG..","..DBBBBBD..","..DBBDBBD..","..DBD.DBD..","..DLD.DLD..","..DBD.DBD..","..DDD.DDD.."],
+    feet:["..LBD..LBD.","..BBD..BBD.","..BBD..BBD.",".GBBD.GBBD.","LBBBDLBBBD.","DDDDDDDDDD."],
+    chip:["..G.G.G.G..",".DLLLLLLLD.","GBBBBBBBBBG",".DBLPPPLBD.","GBBPPPPPBBG",".DBLPPPLBD.","GBBBBBBBBBG",".DDDDDDDDD.","..G.G.G.G.."]
+  };
+  const colors={D:"#433057",H:"#995743",B:"#568cc7",L:"#b5f8ff",P:"#ca66ff",G:"#ffc574"};
+  const canvas=document.createElement("canvas");canvas.className="gear-art";canvas.width=14;canvas.height=14;canvas.setAttribute("aria-hidden","true");
+  const ctx=canvas.getContext("2d");
+  (silhouettes[kind]||silhouettes.chip).forEach((row,y)=>[...row].forEach((pixel,x)=>{
+    if(colors[pixel]){ctx.fillStyle=colors[pixel];ctx.fillRect(x+1,y+1,1,1);}
+  }));
+  return canvas;
+}
+function chipArt(key){
+  const canvas=gearArt("chip"),ctx=canvas.getContext("2d");
+  const index=chipKeys.indexOf(key);
+  ctx.fillStyle=["#ff746f","#74ecbe","#ffa568","#72edff","#ff96ef","#b285ff","#a6ff65","#77aaff"][index]||"#ddd";
+  ctx.fillRect(4,3,6,4);ctx.fillStyle="#24172e";
+  ctx.fillRect(5+(index%3),4,1,2);if(index>2)ctx.fillRect(5,5,4,1);
+  return canvas;
+}
+function wearsFang(){
+  const worn=gearWorn();
+  return gearBag().some(i=>validGearItem(i)&&i.kind==="fang"&&(i.id===worn.main||i.id===worn.off));
+}
+function fangSweep(pilot,clock,targets,hpKey,damage,feedback,adjust){
+  if(clock<(pilot.fangNext??4)||!targets.some(e=>e[hpKey]>0))return;
+  pilot.fangAt=clock;pilot.fangNext=clock+4;pilot.fangCrit=Math.random()<.15;
+  const hit=damage*(pilot.fangCrit?8:4);
+  for(const e of targets)if(e[hpKey]>0)dealPilotHit(e,hpKey,adjust(e,hit),feedback);
+}
+function drawFang(pilot,clock){
+  const t=clock-(pilot.fangAt??-10);
+  g.save();
+  if(t>=0&&t<.48){
+    const x=W*t/.48;g.strokeStyle=pilot.fangCrit?"#ffe380":"#ec9dff";g.lineWidth=6;
+    g.beginPath();g.moveTo(x-20,0);g.quadraticCurveTo(x+65,H*.5,x-12,H);g.stroke();
+    if(pilot.fangCrit){g.fillStyle="#ffe380";g.font="bold 13px system-ui";g.fillText("CRIT",pilot.x,pilot.y-23);}
+  }
+  g.translate(pilot.x+9,pilot.y);g.rotate(t>=0&&t<.48?-1+t*6:.55);
+  g.fillStyle="#d98aff";g.beginPath();g.moveTo(-2,1);g.lineTo(0,-22);g.lineTo(4,-16);g.lineTo(3,1);g.fill();
+  g.fillStyle="#ffcd80";g.fillRect(-5,0,10,2);g.fillRect(-1,2,3,5);g.restore();
+}
+
 function gearAction(text,click,disabled=false){
   const button=document.createElement("button");
   button.type="button";button.textContent=text;button.onclick=click;button.disabled=disabled;
@@ -5124,14 +5196,14 @@ function renderChipFolder(previousStats){
 }
 function inventoryTile(name,icon,caption,action,selected=false){
   const tile=gearAction("",action),symbol=document.createElement("b"),label=document.createElement("span"),sub=document.createElement("small");
-  symbol.textContent=icon;label.textContent=name;sub.textContent=caption;
+  if(icon instanceof Node)symbol.append(icon);else symbol.textContent=icon;label.textContent=name;sub.textContent=caption;
   tile.className="inventory-tile";tile.setAttribute("aria-pressed",String(selected));tile.append(symbol,label,sub);
   return tile;
 }
 function renderGearShop(pack){
   for(const [kind,def] of Object.entries(gearCatalog)){
     if(kind==="fang")continue;
-    const tile=inventoryTile(copy(def.name),def.icon,copy("gearPrice"),()=>{
+    const tile=inventoryTile(copy(def.name),gearArt(kind),copy("gearPrice"),()=>{
       if(progress.credits<50||gearBag().length>=80)return;
       addGear(kind,1+Math.floor(Math.random()*3));progress.credits-=50;persist();renderChipFolder();
       $("chipStatus").textContent=copy("gearBought");
@@ -5146,14 +5218,23 @@ function renderEquipment(pack,detail){
   slots.replaceChildren();
   for(const [key,[label,icon]] of Object.entries(gearSlots)){
     const item=bag.find(entry=>entry.id===worn[key]);
-    slots.append(inventoryTile(copy(label),item?gearCatalog[item.kind].icon:icon,item?(item.eventName||copy(gearCatalog[item.kind].name)):"—",()=>{
+    slots.append(inventoryTile(copy(label),item?gearArt(item.kind):icon,item?(item.eventName||copy(gearCatalog[item.kind].name)):"—",()=>{
       if(item){selectedGear=item.id;renderChipFolder();}
     },selectedGear===item?.id&&Boolean(item)));
+  }
+  const armor=Object.entries(worn).filter(([slot])=>!["main","off"].includes(slot)).map(([,id])=>bag.find(i=>i.id===id)).filter(i=>i&&i.level<5);
+  if(armor.length){
+    const lowest=Math.min(...armor.map(i=>i.level+i.prestige*5));
+    const next=armor.filter(i=>i.level+i.prestige*5===lowest),price=next.reduce((n,i)=>n+50*i.level,0);
+    slots.append(gearAction(coopText("Balance armor","Nivelar armadura")+" · "+next.length+" · "+price+" NC",()=>{
+      if(progress.credits<price||!confirm(coopText("Upgrade the lowest equipped armor pieces for ","¿Mejorar las piezas equipadas de menor nivel por ")+price+" NC?"))return;
+      progress.credits-=price;for(const i of next)i.level++;persist();renderChipFolder();
+    },progress.credits<price));
   }
   if(!bag.length){pack.textContent=copy("gearEmpty");return;}
   for(const item of bag){
     const def=gearCatalog[item.kind];
-    pack.append(inventoryTile(item.eventName||copy(def.name),def.icon,itemStatText(item),()=>{selectedGear=item.id;renderChipFolder();},item.id===selectedGear));
+    pack.append(inventoryTile(item.eventName||copy(def.name),gearArt(item.kind),(Object.values(worn).includes(item.id)?copy("raidTierHeld")+" · ":"")+itemStatText(item),()=>{selectedGear=item.id;renderChipFolder();},item.id===selectedGear));
   }
   const item=bag.find(entry=>entry.id===selectedGear);
   if(!item)return;
@@ -5162,6 +5243,14 @@ function renderEquipment(pack,detail){
   detail.append(title,actions);
   for(const slot of def.slots){
     const isOn=worn[slot]===item.id;
+    if(!isOn){
+      const trial={...worn};
+      for(const key of Object.keys(trial))if(trial[key]===item.id)delete trial[key];
+      trial[slot]=item.id;
+      const before=equipmentStats(worn),after=equipmentStats(trial);
+      const delta=Object.keys(after).filter(k=>after[k]!==before[k]).map(k=>copy(gearStatLabels[k])+" "+(after[k]>before[k]?"+":"")+(after[k]-before[k]));
+      const line=document.createElement("p");line.textContent=copy(gearSlots[slot][0])+" · "+(delta.join(" · ")||coopText("Same stats","Mismos atributos"));actions.append(line);
+    }
     actions.append(gearAction(copy(isOn?"gearRemove":"gearEquip")+" · "+copy(gearSlots[slot][0]),()=>{
       const before=readChipStats();
       for(const key of Object.keys(worn))if(worn[key]===item.id)delete worn[key];
@@ -5169,6 +5258,11 @@ function renderEquipment(pack,detail){
       persist();renderChipFolder(before);
     }));
   }
+  if(!Object.values(worn).includes(item.id))actions.append(gearAction(coopText("Sell","Vender")+" · 25 NC",()=>{
+    if(Object.values(gearWorn()).includes(item.id)||!confirm(coopText("Sell permanently for 25 NC? ","¿Vender definitivamente por 25 NC? ")+(item.eventName||copy(def.name))))return;
+    const index=gearBag().findIndex(i=>i.id===item.id);if(index<0)return;
+    gearBag().splice(index,1);progress.credits+=25;selectedGear=null;persist();renderChipFolder();wallet();
+  }));
   tierDetails(actions,item.level,item.prestige,()=>{
     const price=50*item.level;
     if(item.level>=5||progress.credits<price)return;
@@ -5189,14 +5283,14 @@ function renderChipInventory(pack,detail){
   slots.replaceChildren();
   for(let index=0;index<4;index++){
     const key=equipped[index],available=index<chipSlotsAvailable();
-    const tile=inventoryTile(available?String(index+1):"🔒",key?"◆":"◇",key?chipName(key):"—",()=>{selectedChip=key;renderChipFolder();});
+    const tile=inventoryTile(available?String(index+1):"🔒",key?chipArt(key):"◇",key?chipName(key):"—",()=>{selectedChip=key;renderChipFolder();});
     tile.disabled=!key||!available;slots.append(tile);
   }
-  for(const [index,key] of chipKeys.entries()){
+  for(const key of chipKeys){
     const rank=chipMastery(key);
     const unlocked=chipOwned(key);
     const base=typeof progress[key]==="number"&&!rank.prestige?Math.min(5,progress[key]):rank.level;
-    pack.append(inventoryTile(chipName(key),["◆","»","◒","⬟","✦","◉","✚","✧"][index],unlocked?(equipped.includes(key)?copy("raidTierHeld")+" · ":"")+base+"/5":copy("gearLocked"),
+    pack.append(inventoryTile(chipName(key),chipArt(key),unlocked?(equipped.includes(key)?copy("raidTierHeld")+" · ":"")+base+"/5":copy("gearLocked"),
       ()=>{selectedChip=key;renderChipFolder();},key===selectedChip));
   }
   const key=selectedChip;
@@ -6089,6 +6183,35 @@ if(!seen22)openUpdates21(true);
 updateDialog22.addEventListener("close",()=>{try{localStorage.setItem("snovaSeenGauntlet22","yes");}catch{}});
 translateGame();renderProgression21();renderReleaseInbox();refreshRaidOptions();
 })();
+(() => {
+  Object.assign(lobbyText.en,{friendCodeNew:"My friend code",copyCodeNew:"Copy",crewShare:"Share raid invite",moreModes:"Solo challenges & practice",raidAcceptNew:"Accept raid invite"});
+  Object.assign(lobbyText.es,{friendCodeNew:"Mi código de amigo",copyCodeNew:"Copiar",crewShare:"Compartir invitación",moreModes:"Desafíos y práctica en solitario",raidAcceptNew:"Aceptar invitación"});
+  $("copyFriendCode").onclick=async()=>{
+    const field=$("myFriendCode");
+    try{await navigator.clipboard.writeText(field.value);$("copyFriendCode").textContent=coopText("Copied","Copiado");}
+    catch{field.focus();field.select();}
+  };
+  $("homeModes").append($("raidRoomsHome"));
+  $("helpSupport").closest("details").append($("updatesSettings21"));
+  for(const panel of [...document.querySelectorAll("dialog.game-dialog"),...["profile","records","shop","settings","lobby"].map($)]){
+    const close=panel.querySelector('[data-copy="close"],#closeGameShare,#closeProfile,#closeShop');
+    if(!close)continue;
+    const duplicate=gearAction(copy("close"),()=>close.click());duplicate.dataset.copy="close";duplicate.className="second-close";
+    if(close.closest("header")||close===panel.firstElementChild)panel.append(duplicate);else panel.prepend(duplicate);
+  }
+  const code=new URL(location.href).searchParams.get("raid")?.toUpperCase();
+  if(/^[0-9A-F]{12}$/.test(code||"")){
+    const accept=gearAction("",async()=>{
+      if(crewBusy||coopConnection||state!=="home")return;
+      if(!$("crewDialog").open)$("crewDialog").showModal();
+      $("crewCode").value=code;
+      await manageCrew("join",{room_code:code});
+      if(crewRoom?.code===code){accept.remove();const url=new URL(location.href);url.searchParams.delete("raid");history.replaceState(null,"",url);}
+    });accept.dataset.copy="raidAcceptNew";$("homeModes").prepend(accept);
+  }
+  translateGame();
+})();
+
 </script><script id="private-lab-code">
 (() => {
   "use strict";
@@ -6129,11 +6252,11 @@ translateGame();renderProgression21();renderReleaseInbox();refreshRaidOptions();
     </div><details><summary>Event rewards · real players</summary>
     <p>Save a design for reuse, or enter a linked player's exact display name and arcade tag to send a real reward.</p>
     <div class="labGrid"><label>Saved designs<select id="eventDesign"></select></label><button data-act="designLoad">Load design</button>
-    <label>Reward name<input id="eventTitle" maxlength="60"></label><label>NC gift<input id="eventCoins" type="number" min="0" max="1000000" value="0"></label>
+    <button type="button" id="fangPreset">Use Eclipse Fang · max stats</button><label>Reward name<input id="eventTitle" maxlength="60"></label><label>NC gift<input id="eventCoins" type="number" min="0" max="1000000" value="0"></label>
     <label>Item type<select id="eventKind"><option value="">Coins only</option></select></label><div id="eventStats"></div>
     <button data-act="designSave">Save reward design</button><label>Player name<input id="eventPlayer" maxlength="24"></label>
     <label>Arcade tag<input id="eventTag" placeholder="#ABC"></label><button data-act="sendGift">Send real gift</button></div></details>
-    <details><summary>Notebook and proposals</summary><ul id="labJournal"></ul></details></section>
+    <details><summary>Notebook and proposals</summary><ul id="labJournal"></ul></details><button type="button" data-act="exit">Exit Lab</button></section>
     <output aria-live="polite"></output><div class="labStage"></div>`;
   document.body.append(dialog);
   const style = document.createElement("style");
@@ -6159,6 +6282,11 @@ translateGame();renderProgression21();renderReleaseInbox();refreshRaidOptions();
     label.append(input);$("eventStats").append(label);
   }
   $("eventKind").onchange=()=>{$("eventStats").hidden=!$("eventKind").value;};$("eventKind").onchange();
+  $("fangPreset").onclick=()=>{
+    $("eventTitle").value="Eclipse Fang";$("eventKind").value="fang";$("eventCoins").value=0;
+    for(const [key,max] of Object.entries(caps))$("bonus-"+key).value=max;
+    $("eventKind").onchange();
+  };
   let pendingGift;
   function rewardForm(){
     const title=$("eventTitle").value.trim(),kind=$("eventKind").value||null,coins=$("eventCoins").valueAsNumber,stats={};
@@ -6450,22 +6578,30 @@ translateGame();renderProgression21();renderReleaseInbox();refreshRaidOptions();
     const r=await api.from("event_gifts").select("id,title,coins,kind").eq("recipient",id).is("claimed_at",null).order("created_at");
     if(r.error){box.textContent=r.error.message;return;}
     if(!r.data.length)box.textContent="No pending gifts.";
-    for(const gift of r.data){
-      const button=document.createElement("button");button.textContent="Claim "+gift.title+" · "+gift.coins+" NC"+(gift.kind?" + "+gift.kind:"");
-      box.append(button);button.onclick=()=>runAccount(async current=>{
-        try{
-          if(state==="play"||accountSession?.user.id!==id)throw Error("Return to this pilot's main menu first.");
-          const cloud=await getCloudSave(current);
-          if(!confirm("Claim "+gift.title+" and save this device’s current pilot to the cloud?"+(cloud?" This replaces your previous cloud backup.":"")))return;
+    const buttons=new Map();
+    const claim=(gifts)=>runAccount(async current=>{
+      let count=0;
+      try{
+        if(!confirm("Claim "+gifts.length+" gift(s) and replace your cloud backup with this device’s pilot?"))return;
+        let revision=(await getCloudSave(current))?.updated_at||null;
+        for(const gift of gifts){
+          if(accountSession?.user.id!==id||state!=="home")throw Error("Return to this pilot’s main menu first.");
           const snapshot=structuredClone(cloudSnapshot()),before=JSON.stringify(snapshot.progress);
-          const reply=await current.rpc("claim_event_gift",{ticket:gift.id,expected_revision:cloud?.updated_at||null,pilot_save:snapshot});
+          const reply=await current.rpc("claim_event_gift",{ticket:gift.id,expected_revision:revision,pilot_save:snapshot});
           if(reply.error)throw reply.error;
           const session=await current.auth.getSession();
-          if(session.data.session?.user.id!==id||state==="play"||JSON.stringify(progress)!==before)throw Error("Gift delivered to cloud. Restore it from your profile.");
+          if(session.data.session?.user.id!==id||state!=="home"||JSON.stringify(progress)!==before)throw Error("Gift delivered to cloud. Restore it from your profile.");
           localStorage.setItem("snova08progress",JSON.stringify(reply.data.progress));progress=reply.data.progress;
-          cloudRevision=reply.data.revision;wallet();button.remove();box.append(document.createTextNode(" Claimed "+gift.title+"."));
-        }catch(e){box.append(document.createTextNode(" "+e.message));}
-      });
+          revision=cloudRevision=reply.data.revision;wallet();buttons.get(gift.id).remove();buttons.delete(gift.id);count++;
+        }
+      }catch(e){box.append(document.createTextNode(" "+e.message));}
+      finally{if(count)box.append(document.createTextNode(" Claimed "+count+"."));all.disabled=!buttons.size;}
+    });
+    const all=gearAction(coopText("Claim all event gifts","Reclamar todos los regalos"),()=>claim(r.data.filter(g=>buttons.has(g.id))));
+    if(r.data.length)box.append(all);
+    for(const gift of r.data){
+      const button=gearAction("Claim "+gift.title+" · "+gift.coins+" NC"+(gift.kind?" + "+gift.kind:""),()=>claim([gift]));
+      buttons.set(gift.id,button);box.append(button);
     }
   });
   getAccountClient().then(async c=>{
