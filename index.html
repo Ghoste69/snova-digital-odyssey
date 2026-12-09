@@ -1060,7 +1060,7 @@ function reset(advanceTo=0) {
     $(btn).setAttribute("aria-expanded","false");
   }
   wallet();p={x:65,y:H/2};E=[];B=[];I=[];F=[];
-  cachedRunGear=equipmentStats();cachedRunGear.fang=wearsFang();p.fangNext=4;p.fangAt=-10;
+  cachedRunGear=equipmentStats();cachedRunGear.fang=equippedFangs();p.fangNext=4;p.fangAt=-10;
   initSoloCaps21();
   hp=soloCaps21().maxHealth;shield=cachedRunGear.barrier;secondsSinceHit=0;
   heat=kills=score=power=speed=elapsed=delay=0;
@@ -1292,9 +1292,15 @@ if(aimed&&!charging&&(auto||held.fire.size||keys.has(" "))&&delay<=0){
   fireSoloVolley(aimed,300,null,shotDamage());
   delay+=fireInterval(rapidLevel,.2,soloGearStats().cadence);
 }
-if(state==="play")rechargeShield(dt);
+if(state==="play"){
+  rechargeShield(dt);
+  if(hp>0&&["eclipse","pair"].includes(cachedRunGear?.fang)){
+    const caps=soloCaps21();
+    [hp,shield]=eclipseRecovery(p,elapsed,dt,hp,caps.maxHealth,shield,caps.maxShield);
+  }
+}
 processHoles(soloHoles,E,"h",elapsed,dt);
-if(cachedRunGear?.fang)fangSweep(p,elapsed,E,"h",shotDamage(),soloFeedback,(e,d)=>e.story?storyDragonDamage(e,d):d*stationArmor(e));
+if(cachedRunGear?.fang)fangCombat(cachedRunGear.fang,p,elapsed,E,"h",shotDamage(),soloFeedback,(e,d)=>e.story?storyDragonDamage(e,d):d*stationArmor(e));
 if(infiniteRun){infiniteRun.elapsed=elapsed;updateSpecials(infiniteRun,p,E,"h",stationArmor);}
 for(const e of E)if(e.h>0){
   if(e.story)updateGrandDragon(e);
@@ -1315,7 +1321,7 @@ if(infiniteRun?.kind==="storyVoyage"&&infiniteRun.rewardUntil>elapsed){
   g.save();g.font="bold 12px system-ui";g.fillStyle="#ffe38a";g.fillText(lastStoryReward,12,H-25);g.restore();
 }
 
-for(let f of F)ring(f.x,f.y,48,"#ff7766");if(slide)for(let i=5;i>0;i--)orb(p.x-dx*i*9,p.y-dy*i*9,9,effectColors().trail);drawBarrierAura21(p,shield,guardAura21());drawHero(p,shield);if(cachedRunGear?.fang)drawFang(p,elapsed);if(charging)ring(p.x,p.y,15+charge*5,"#eee0ff");drawPilotBars(p,hp,shield,soloCaps21().maxHealth,soloCaps21().maxShield);
+for(let f of F)ring(f.x,f.y,48,"#ff7766");if(slide)for(let i=5;i>0;i--)orb(p.x-dx*i*9,p.y-dy*i*9,9,effectColors().trail);drawBarrierAura21(p,shield,guardAura21());drawHero(p,shield);if(cachedRunGear?.fang)drawFang(p,elapsed,cachedRunGear.fang);if(charging)ring(p.x,p.y,15+charge*5,"#eee0ff");drawPilotBars(p,hp,shield,soloCaps21().maxHealth,soloCaps21().maxShield);
 for(let e of E){if(e.story){drawGrandDragon(e,now);continue;}e.c=enemyColor(e.type,e.baseColor??=e.c);if(e.type==="artillery"){g.fillStyle=e.c;g.fillRect(e.x-15,e.y-15,30,30)}else if(e.type==="hunter"){g.save();g.translate(e.x,e.y);g.rotate(e.angle);g.fillStyle=e.c;g.beginPath();g.moveTo(15,0);g.lineTo(-10,-10);g.lineTo(-10,10);g.closePath();g.fill();g.restore()}else{orb(e.x,e.y,e.r,e.c);orb(e.x,e.y,e.r*.45,"#72213d");if(e.dragon)drawDragonBoss(e);if(missionSector===3&&e.type==="boss")ring(e.x,e.y,e.r+4,e.exposed?"#ffda68":"#75dcff")}g.fillStyle="#35264e";g.fillRect(e.x-e.r,e.y-e.r-8,e.r*2,4);g.fillStyle=e.c;g.fillRect(e.x-e.r,e.y-e.r-8,e.r*2*Math.max(0,e.h)/e.max,4)}
 let t=target();if(t&&state==="play"&&(auto||charging||held.fire.size))ring(t.x,t.y,t.r+6,"#d2afff");for(const b of B){drawDragonTrail21(b,now);orb(b.x,b.y,b.r,b.c);}g.fillStyle="#3d2d55";g.fillRect(10,H-15,100,5);g.fillStyle=locked?"#ff536b":"#b78aff";g.fillRect(10,H-15,heat,5);g.fillStyle="#d9baff";g.font="12px system-ui";g.textAlign="right";g.fillText(E.some(enemy=>enemy.dragon)?copy("cosmicDragon"):infiniteRun?(infiniteRun.kind==="infinite"?infiniteMapName(infiniteRun.mapIndex,missionSector):(infiniteRun.kind==="storyVoyage"?storyLabel(infiniteRun.level):copy(infiniteRun.kind)))+" · "+gameText("WAVE")+" "+wave:boss?(missionSector===3?stationBossLabel():missionSector===2?gameText("Meteor Warden"):gameText("CORE GUARDIAN")):kills>=missionSectors[missionSector].goal?gameText("CLEAR REMAINING"):gameText("WAVE")+" "+wave,W-10,15);
 $("charge").textContent=charging?"CHARGE "+Math.round(charge*50)+"%":gameText("NOVA CHARGE");for(let [k,v] of Object.entries({Hp:soloCaps21().maxHealth===100?Math.ceil(hp):Math.ceil(hp)+"/"+soloCaps21().maxHealth,Shield:soloCaps21().maxShield===100?Math.floor(shield):Math.floor(shield)+"/"+soloCaps21().maxShield,Heat:locked?"HOT":Math.round(heat)+"%",Kills:kills,Time:time(elapsed),Score:score,Power:power+(infiniteRun?"/10":"/5"),Magnet:magnet+(infiniteRun?"/10":"/5"),Speed:speed+(infiniteRun?"/10":"/5"),Wave:boss?"CORE":wave}))$("hud"+k).textContent=v;$("barHp").style.width=100*hp/soloCaps21().maxHealth+"%";$("barShield").style.width=100*shield/soloCaps21().maxShield+"%";$("barHeat").style.width=heat+"%";
@@ -2331,7 +2337,7 @@ function updateCoopArena(arena, inputs, dt) {
     if(player.hp<=0) return;
     const input=inputs[i]||{};
     const upgrades=player.upgrades,gear=upgrades.gear||emptyGearStats();
-    if(upgrades.fang)fangSweep(player,arena.elapsed,arena.enemies,"hp",coOpShot(arena,player),player.feedback,(e,d)=>d*coopArmor(arena,e));
+    if(upgrades.fang)fangCombat(upgrades.fang,player,arena.elapsed,arena.enemies,"hp",coOpShot(arena,player),player.feedback,(e,d)=>d*coopArmor(arena,e));
     if(!player.spawnGearApplied&&upgrades.gear){
       player.maxHealth=100+(upgrades.maxHealthBonus||0);
       player.maxShield=100+(upgrades.maxShieldBonus||0);
@@ -2351,6 +2357,9 @@ function updateCoopArena(arena, inputs, dt) {
     if(player.heat<30) player.locked=false;
     const oldSafe=player.safe;
     player.safe+=dt;
+    if(upgrades.fang==="eclipse"||upgrades.fang==="pair"){
+      [player.hp,player.shield]=eclipseRecovery(player,arena.elapsed,dt,player.hp,player.maxHealth||100,player.shield,player.maxShield||100);
+    }
     const recovery=(upgrades.shieldRegen?15+2*(upgrades.regenBoost||0):0)+gear.regen;
     if(recovery>0)player.shield=Math.min(player.maxShield||100,player.shield+recovery*Math.max(0,player.safe-Math.max(7,oldSafe)));
     player.delay=Math.max(-dt,player.delay-dt);
@@ -2546,11 +2555,12 @@ function sendCoop(connection,event,payload) {
   connection.channel.send({type:"broadcast",event,payload}).catch(()=>{});
 }
 function coopUpgradeInput() {
-  return {fang:wearsFang(),damage:activeUpgrade("damage"),velocity:activeUpgrade("velocity"),thermal:activeUpgrade("thermal"),gear:equipmentStats(),pilotLevel:pilotLevel(),twinLevel:combatChipLevel21("twinPulse"),holeLevel:combatChipLevel21("blackHole"),aura:guardAura21(),maxHealthBonus:maxChipBonus21("vitality"),maxShieldBonus:maxChipBonus21("barrierChip"),damageBoost:activeUpgrade("damage")&&progress.chipMastery?.damage?chipMasteryBoost("damage"):0,velocityBoost:chipMasteryBoost("velocity"),thermalBoost:chipMasteryBoost("thermal"),regenBoost:chipMasteryBoost("shieldRegen"),twinBoost:chipMasteryBoost("twinPulse"),holeBoost:chipMasteryBoost("blackHole"),shieldRegen:Boolean(activeUpgrade("shieldRegen")),twinPulse:Boolean(activeUpgrade("twinPulse")),blackHole:Boolean(activeUpgrade("blackHole"))};
+  const fang=equippedFangs();
+  return {fang,damage:activeUpgrade("damage"),velocity:activeUpgrade("velocity"),thermal:activeUpgrade("thermal"),gear:equipmentStats(),pilotLevel:pilotLevel(),twinLevel:combatChipLevel21("twinPulse"),holeLevel:combatChipLevel21("blackHole"),aura:guardAura21(),maxHealthBonus:fangCapacity(fang,"vitality"),maxShieldBonus:fangCapacity(fang,"barrierChip"),damageBoost:activeUpgrade("damage")&&progress.chipMastery?.damage?chipMasteryBoost("damage"):0,velocityBoost:chipMasteryBoost("velocity"),thermalBoost:chipMasteryBoost("thermal"),regenBoost:chipMasteryBoost("shieldRegen"),twinBoost:chipMasteryBoost("twinPulse"),holeBoost:chipMasteryBoost("blackHole"),shieldRegen:Boolean(activeUpgrade("shieldRegen")),twinPulse:Boolean(activeUpgrade("twinPulse")),blackHole:Boolean(activeUpgrade("blackHole"))};
 }
 function coopIncomingUpgrades(value) {
   const level=key=>Number.isInteger(value?.[key])?clamp(value[key],0,chipLevelCap):0;
-  return {fang:value?.fang===true,damage:level("damage"),velocity:level("velocity"),thermal:level("thermal"),gear:normalizedEquipment(value?.gear),pilotLevel:tierValue(value?.pilotLevel,1,1000),twinLevel:tierValue(value?.twinLevel,0,5),holeLevel:tierValue(value?.holeLevel,0,5),aura:value?.aura===true,maxHealthBonus:tierValue(value?.maxHealthBonus,0,70),maxShieldBonus:tierValue(value?.maxShieldBonus,0,70),damageBoost:tierValue(value?.damageBoost,0,64),velocityBoost:tierValue(value?.velocityBoost,0,64),thermalBoost:tierValue(value?.thermalBoost,0,64),regenBoost:tierValue(value?.regenBoost,0,64),twinBoost:tierValue(value?.twinBoost,0,64),holeBoost:tierValue(value?.holeBoost,0,64),shieldRegen:value?.shieldRegen===true,twinPulse:value?.twinPulse===true,blackHole:value?.blackHole===true};
+  return {fang:["dragon","eclipse","pair"].includes(value?.fang)?value.fang:value?.fang===true?"dragon":"",damage:level("damage"),velocity:level("velocity"),thermal:level("thermal"),gear:normalizedEquipment(value?.gear),pilotLevel:tierValue(value?.pilotLevel,1,1000),twinLevel:tierValue(value?.twinLevel,0,5),holeLevel:tierValue(value?.holeLevel,0,5),aura:value?.aura===true,maxHealthBonus:tierValue(value?.maxHealthBonus,0,70),maxShieldBonus:tierValue(value?.maxShieldBonus,0,70),damageBoost:tierValue(value?.damageBoost,0,64),velocityBoost:tierValue(value?.velocityBoost,0,64),thermalBoost:tierValue(value?.thermalBoost,0,64),regenBoost:tierValue(value?.regenBoost,0,64),twinBoost:tierValue(value?.twinBoost,0,64),holeBoost:tierValue(value?.holeBoost,0,64),shieldRegen:value?.shieldRegen===true,twinPulse:value?.twinPulse===true,blackHole:value?.blackHole===true};
 }
 async function joinCoopRoom(room) {
   if(coopJoining||coopConnection) return;
@@ -2708,7 +2718,7 @@ function renderCoop(conn,age) {
   for(const player of arena.players) {
     if(player.hp<=0) continue;
     drawBarrierAura21(player,player.shield,auraEnabled21(player));
-    drawHero(player,player.shield,player===local);if(player.upgrades?.fang)drawFang(player,arena.elapsed);
+    drawHero(player,player.shield,player===local);if(player.upgrades?.fang)drawFang(player,arena.elapsed,player.upgrades.fang);
     drawPilotBars(player,player.hp,player.shield,player.maxHealth,player.maxShield);
     if(player.charge>0) ring(player.x,player.y,15+player.charge*5,"#eee0ff");
   }
@@ -3614,6 +3624,7 @@ function renderMatchHistory(){
   }
 }
 function readChipStats(){
+  const fang=equippedFangs();
   const gear=equipmentStats();
   const attack=shotWithGear(activeUpgrade("damage"),0,gear,progress.chipMastery?.damage?chipMasteryBoost("damage"):0);
   const thermal=activeUpgrade("thermal")+.25*chipMasteryBoost("thermal");
@@ -3624,7 +3635,7 @@ function readChipStats(){
     move:Math.round((1+.08*activeUpgrade("velocity")+.02*chipMasteryBoost("velocity"))*100+gear.move),
     heat:Math.round(100/(1+.20*thermal)),
     cooling:26+3*thermal,
-    shield:(activeUpgrade("shieldRegen")?15+2*chipMasteryBoost("shieldRegen"):0)+gear.regen,barrier:gear.barrier,defense:gear.defense,maxHealth:100+maxChipBonus21("vitality"),maxShield:100+maxChipBonus21("barrierChip")
+    shield:(activeUpgrade("shieldRegen")?15+2*chipMasteryBoost("shieldRegen"):0)+gear.regen,barrier:gear.barrier,defense:gear.defense,maxHealth:100+fangCapacity(fang,"vitality"),maxShield:100+fangCapacity(fang,"barrierChip")
   };
 }
 const chipStatColumns=[
@@ -5121,10 +5132,15 @@ function equipmentStats(worn=gearWorn()){
     if(!validGearItem(item)||!gearCatalog[item.kind].slots.includes(slot))continue;
     seen.add(id);
     const amount=gearAmount(item);
+    const type=fangType(item);
+    if(type==="eclipse"){
+      Object.assign(stats,{cadence:50,regen:20,move:30});continue;
+    }
+    if(type==="dragon")Object.assign(stats,{attack:60,defense:30,barrier:80});
     if(item.eventStats){const bonus=normalizedEquipment(item.eventStats);for(const key of Object.keys(stats))stats[key]+=bonus[key];}
     stats[gearCatalog[item.kind].stat]+=amount*(item.kind==="shield"?4:1);
     if(item.kind==="shield")stats.regen+=amount*.5;
-    if(item.kind==="fang")stats.cadence+=2;
+
   }
   return normalizedEquipment(stats);
 }
@@ -5180,9 +5196,35 @@ function chipArt(key){
   ctx.fillRect(5+(index%3),4,1,2);if(index>2)ctx.fillRect(5,5,4,1);
   return canvas;
 }
-function wearsFang(){
+function fangType(item){
+  if(item.kind!=="fang")return "";
+  return String(item.eventName||"").trim().toLowerCase()==="eclipse fang"?"eclipse":"dragon";
+}
+function equippedFangs(){
   const worn=gearWorn();
-  return gearBag().some(i=>validGearItem(i)&&i.kind==="fang"&&(i.id===worn.main||i.id===worn.off));
+  const kinds=new Set(gearBag().filter(i=>validGearItem(i)&&(i.id===worn.main||i.id===worn.off)).map(fangType));
+  if(kinds.has("dragon")&&kinds.has("eclipse"))return "pair";
+  return kinds.has("dragon")?"dragon":kinds.has("eclipse")?"eclipse":"";
+}
+function eclipseRecovery(pilot,clock,dt,currentHp,maxHp,currentShield,maxShield){
+  if(clock>=(pilot.eclipseNext??6)){
+    pilot.eclipseAt=clock;pilot.eclipseNext=clock+6;
+    currentHp+=maxHp*.2;currentShield+=maxShield*.2;
+  }
+  return [Math.min(maxHp,currentHp+10*dt),Math.min(maxShield,currentShield)];
+}
+function fangCombat(kind,pilot,clock,targets,hpKey,damage,feedback,adjust){
+  if(kind==="pair"&&clock>=(pilot.summonNext??15)){
+    const visible=targets.filter(e=>e[hpKey]>0&&e.x+e.r>=0&&e.y+e.r>=0&&e.x-e.r<=W&&e.y-e.r<=H);
+    if(visible.length){
+      pilot.summonAt=clock;pilot.summonNext=clock+15;
+      for(const enemy of visible){
+        const hit=enemy.dragon?Math.min(enemy.max*.4,Math.max(enemy.max*.25,damage*100)):enemy[hpKey];
+        if(!enemy.story||clock-enemy.intro>=1.25)dealPilotHit(enemy,hpKey,hit,feedback);
+      }
+    }
+  }
+  if(kind==="dragon"||kind==="pair")fangSweep(pilot,clock,targets,hpKey,damage,feedback,adjust);
 }
 function fangSweep(pilot,clock,targets,hpKey,damage,feedback,adjust){
   if(clock<(pilot.fangNext??4)||!targets.some(e=>e[hpKey]>0))return;
@@ -5190,7 +5232,7 @@ function fangSweep(pilot,clock,targets,hpKey,damage,feedback,adjust){
   const hit=damage*(pilot.fangCrit?8:4);
   for(const e of targets)if(e[hpKey]>0)dealPilotHit(e,hpKey,adjust(e,hit),feedback);
 }
-function drawFang(pilot,clock){
+function drawFang(pilot,clock,kind){
   const t=clock-(pilot.fangAt??-10);
   g.save();
   if(t>=0&&t<.48){
@@ -5198,8 +5240,21 @@ function drawFang(pilot,clock){
     g.beginPath();g.moveTo(x-20,0);g.quadraticCurveTo(x+65,H*.5,x-12,H);g.stroke();
     if(pilot.fangCrit){g.fillStyle="#ffe380";g.font="bold 13px system-ui";g.fillText("CRIT",pilot.x,pilot.y-23);}
   }
+  const pulseAge=clock-(pilot.eclipseAt??-10),summonAge=clock-(pilot.summonAt??-10);
+  if(pulseAge>=0&&pulseAge<.65)ring(pilot.x,pilot.y,20+(motionAllowed()?pulseAge*65:10),"#79efed");
+  if(summonAge>=0&&summonAge<1.3){
+    g.save();g.globalAlpha=Math.min(1,(1.3-summonAge)*3);
+    const radius=Math.min(W,H)*.19,x=W/2,y=H*.27;
+    g.fillStyle="#100820";g.beginPath();g.arc(x,y,radius,0,Math.PI*2);g.fill();
+    ring(x,y,radius+2,"#ffcf78");ring(x,y,radius+5,"#bc78ff");
+    if(dragonArt.complete&&dragonArt.naturalWidth)g.drawImage(dragonArt,x-1.7*radius,y-radius*.6,radius*3.4,radius*1.4);
+    g.fillStyle="#ffe39c";g.font="bold 12px system-ui";g.textAlign="center";g.fillText(coopText("Eclipse Dragon","Dragón del eclipse"),x,y+radius+19);g.restore();
+  }
+  if(kind==="pair"){
+    g.save();g.translate(pilot.x-9,pilot.y);g.rotate(-.55);g.fillStyle="#88f7ff";g.fillRect(-2,-19,3,21);g.fillStyle="#ffce89";g.fillRect(-5,0,10,2);g.restore();
+  }
   g.translate(pilot.x+9,pilot.y);g.rotate(t>=0&&t<.48?-1+t*6:.55);
-  g.fillStyle="#d98aff";g.beginPath();g.moveTo(-2,1);g.lineTo(0,-22);g.lineTo(4,-16);g.lineTo(3,1);g.fill();
+  g.fillStyle=kind==="eclipse"?"#88f7ff":"#d98aff";g.beginPath();g.moveTo(-2,1);g.lineTo(0,-22);g.lineTo(4,-16);g.lineTo(3,1);g.fill();
   g.fillStyle="#ffcd80";g.fillRect(-5,0,10,2);g.fillRect(-1,2,3,5);g.restore();
 }
 
@@ -5209,6 +5264,9 @@ function gearAction(text,click,disabled=false){
   return button;
 }
 function itemStatText(item){
+  const type=fangType(item);
+  if(type==="dragon")return coopText("+60 attack · +30% defense · +80 barrier · Dragon Sweep every 4s. Equip Eclipse Fang for the 15s summon.","+60 ataque · +30% defensa · +80 barrera · Barrido cada 4 s. Equipa Eclipse Fang para invocar al dragón cada 15 s.");
+  if(type==="eclipse")return coopText("+50% fire rate · +30% movement · +20 shield regen/s · +10 HP/s · 170 base HP/shield. Every 6s restore 20% HP and shield. Pair with Dragon Fang for the 15s summon.","+50% cadencia · +30% movimiento · +20 escudo/s · +10 PV/s · 170 PV/escudo base. Cada 6 s recupera 20% de PV y escudo. Combínala con Colmillo de dragón para la invocación cada 15 s.");
   const def=gearCatalog[item.kind],amount=gearAmount(item);
   const unit=["cadence","defense","move"].includes(def.stat)?"%":"";
   const primary="+"+(item.kind==="shield"?amount*4:amount)+unit+" "+copy(gearStatLabels[def.stat]);
@@ -5663,8 +5721,9 @@ function volleyTargets21(actor,primary,all,key,count){
 function maxChipBonus21(key){return 10*combatChipLevel21(key)+2*chipMastery(key).prestige*Number(combatChipLevel21(key)>0);}
 var soloVitals21;
 function soloCaps21(){return soloVitals21||{maxHealth:100,maxShield:100};}
+function fangCapacity(kind,chip){return kind==="eclipse"||kind==="pair"?Math.max(70,maxChipBonus21(chip)):maxChipBonus21(chip);}
 function initSoloCaps21(){
-  soloVitals21={maxHealth:100+maxChipBonus21("vitality"),maxShield:100+maxChipBonus21("barrierChip"),healthBoost:0,shieldBoost:0};
+  soloVitals21={maxHealth:100+fangCapacity(cachedRunGear?.fang,"vitality"),maxShield:100+fangCapacity(cachedRunGear?.fang,"barrierChip"),healthBoost:0,shieldBoost:0};
 }
 function surge21(stats,type){
   const key=type==="maxHealth"?"healthBoost":"shieldBoost";
@@ -6369,7 +6428,7 @@ translateGame();renderProgression21();renderReleaseInbox();refreshRaidOptions();
   $("eventKind").onchange=()=>{$("eventStats").hidden=!$("eventKind").value;};$("eventKind").onchange();
   $("fangPreset").onclick=()=>{
     $("eventTitle").value="Eclipse Fang";$("eventKind").value="fang";$("eventCoins").value=0;
-    for(const [key,max] of Object.entries(caps))$("bonus-"+key).value=max;
+    for(const [key,max] of Object.entries(caps))$("bonus-"+key).value=["cadence","move","regen"].includes(key)?max:0;
     $("eventKind").onchange();
   };
   let pendingGift;
