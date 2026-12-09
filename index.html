@@ -1330,6 +1330,19 @@ let career=initialCareer();try{let c=JSON.parse(localStorage.getItem("snova10car
 function saveCareer(){renderProfileBadge();try{localStorage.setItem("snova10career",JSON.stringify(career))}catch{alert(gameText("Profile save failed. Export a backup in Settings."))}}
 function renderProfile(){if(!$("profileMatchHistory").hidden)renderMatchHistory();renderCampaignBadges();renderProfileBadge();renderCombatStats();$("displayName").value=badgeOnlineName||career.name;$("avatarPreview").hidden=!career.avatar;if(career.avatar)$("avatarPreview").src=career.avatar;else $("avatarPreview").removeAttribute("src");let level=1+Math.floor(career.xp/500),xp=career.xp%500;$("profileStats").innerHTML=`<div class="levelbox"><b>${gameText("LEVEL")} ${level}</b><span class="career-rank">${gameText(rankTitle(level))}</span><div class="meter"><i style="width:${xp/5}%"></i></div><small>${xp} / 500 XP</small></div>`+tiles([[gameText("Highest score"),rec.score],[gameText("Nova credits"),progress.credits],[gameText("All-time wins"),rec.wins],[gameText("Fastest victory"),rec.fast===null?"—":time(rec.fast)]])+'<div class="sectionlabel">'+gameText("Career · since v0.10")+'</div>'+tiles([[gameText("Missions"),career.missions],[gameText("Win rate"),(career.missions?Math.round(100*career.wins/career.missions):0)+"%"],[gameText("Wins"),career.wins],[gameText("Defeats"),career.missions-career.wins],[gameText("Kills"),career.kills],[gameText("Playtime"),time(career.seconds)]])+'<div class="sectionlabel">'+gameText("Permanent upgrades")+'</div>'+upgrades.map(([key,name])=>`<div class="upgrade"><span>${gameText(name)}<small>${progress[key]}/5</small></span>${segments(progress[key])}</div>`).join('')}
 $("profileBtn").onclick=()=>panel("profile");$("closeProfile").onclick=()=>panel("profile");$("saveName").onclick=()=>{career.name=$("displayName").value.trim().slice(0,24)||"Player";saveCareer();renderProfile()};$("avatarBtn").onclick=()=>$("avatarFile").click();$("removeAvatar").onclick=()=>{career.avatar="";saveCareer();renderProfile()};$("avatarFile").onchange=async()=>{let f=$("avatarFile").files[0];if(!f)return;let url=URL.createObjectURL(f);try{let img=new Image();img.src=url;await img.decode();let c=document.createElement("canvas");c.width=c.height=160;let n=Math.min(img.width,img.height);c.getContext("2d").drawImage(img,(img.width-n)/2,(img.height-n)/2,n,n,0,0,160,160);career.avatar=c.toDataURL("image/jpeg",.85);saveCareer();renderProfile()}catch{alert("Could not read this photo")}finally{URL.revokeObjectURL(url);$("avatarFile").value=""}};
+var gearSlots={main:["gearMain","⚔"],off:["gearOff","◈"],head:["gearHead","◇"],chest:["gearChest","▣"],arms:["gearArms","║"],hands:["gearHands","✦"],legs:["gearLegs","Ⅱ"],feet:["gearFeet","▰"]};
+const gearCatalog={
+  sword:{name:"gearSword",icon:"⚔",slots:["main","off"],stat:"attack"},
+  gun:{name:"gearGun",icon:"◉",slots:["main","off"],stat:"cadence"},
+  shield:{name:"gearShield",icon:"◈",slots:["main","off"],stat:"barrier"},
+  fang:{name:"gearFang",icon:"✧",slots:["main","off"],stat:"attack"}
+};
+for(const slot of ["head","chest","arms","hands","legs","feet"]){
+  gearCatalog[slot]={name:gearSlots[slot][0],icon:gearSlots[slot][1],slots:[slot],
+    stat:slot==="chest"||slot==="head"?"defense":slot==="feet"||slot==="legs"?"move":slot==="arms"?"barrier":"cadence"};
+}
+const gearStatLabels={attack:"gearAtk",cadence:"gearRate",defense:"gearArmorStat",barrier:"gearBarrier",regen:"gearRegen",move:"gearMove"};
+
 layout();reset();state="home";document.body.classList.add("home-active");requestAnimationFrame(frame);
 
 const lobbyText = {
@@ -5081,18 +5094,6 @@ Object.assign(lobbyText.es,{
   raidClosing:"Furia",raidEnraged:"ENFURECIDO",raidOneBoss:"Encuentro con el Dragón",raidDowned:"Caído · tus aliados aún pueden ganar",
   raidTierHeld:"Equipado",raidGoHome:"Volver al inicio"
 });
-var gearSlots={main:["gearMain","⚔"],off:["gearOff","◈"],head:["gearHead","◇"],chest:["gearChest","▣"],arms:["gearArms","║"],hands:["gearHands","✦"],legs:["gearLegs","Ⅱ"],feet:["gearFeet","▰"]};
-const gearCatalog={
-  sword:{name:"gearSword",icon:"⚔",slots:["main","off"],stat:"attack"},
-  gun:{name:"gearGun",icon:"◉",slots:["main","off"],stat:"cadence"},
-  shield:{name:"gearShield",icon:"◈",slots:["main","off"],stat:"barrier"},
-  fang:{name:"gearFang",icon:"✧",slots:["main","off"],stat:"attack"}
-};
-for(const slot of ["head","chest","arms","hands","legs","feet"]){
-  gearCatalog[slot]={name:gearSlots[slot][0],icon:gearSlots[slot][1],slots:[slot],
-    stat:slot==="chest"||slot==="head"?"defense":slot==="feet"||slot==="legs"?"move":slot==="arms"?"barrier":"cadence"};
-}
-const gearStatLabels={attack:"gearAtk",cadence:"gearRate",defense:"gearArmorStat",barrier:"gearBarrier",regen:"gearRegen",move:"gearMove"};
 function pilotLevel(){return 1+Math.floor((typeof career==="undefined"?0:career.xp)/500);}
 function chipSlotsAvailable(){return pilotLevel()>=10?4:3;}
 function gearBag(){
@@ -5223,6 +5224,17 @@ function addGear(kind,roll){
 function dragonPrestigeRequirement(prestige){return 1+prestige*3;}
 function prestigeCost(prestige){return 500*(prestige+1);}
 function canPrestige(rank){return rank<10&&(progress.dragonVictories||0)>=dragonPrestigeRequirement(rank)&&progress.credits>=prestigeCost(rank);}
+function gearSaleValue(item){
+  const base=25;
+  if(gearCatalog[item.kind].slots.some(slot=>slot==="main"||slot==="off"))return base;
+  let refund=0;
+  for(let rank=0;rank<=item.prestige;rank++){
+    const levelReached=rank<item.prestige?5:item.level;
+    for(let level=1;level<levelReached;level++)refund+=50*level;
+    if(rank<item.prestige)refund+=prestigeCost(rank);
+  }
+  return base+refund;
+}
 function tierDetails(actions,level,prestige,upgrade,onPrestige){
   const price=50*level;
   if(level<5)actions.append(gearAction(copy("gearUpgrade")+" · "+price+" NC",upgrade,progress.credits<price));
@@ -5317,10 +5329,11 @@ function renderEquipment(pack,detail){
       persist();renderChipFolder(before);
     }));
   }
-  if(!Object.values(worn).includes(item.id))actions.append(gearAction(coopText("Sell","Vender")+" · 25 NC",()=>{
-    if(Object.values(gearWorn()).includes(item.id)||!confirm(coopText("Sell permanently for 25 NC? ","¿Vender definitivamente por 25 NC? ")+(item.eventName||copy(def.name))))return;
+  const sale=gearSaleValue(item);
+  if(!Object.values(worn).includes(item.id))actions.append(gearAction(coopText("Sell","Vender")+" · "+sale+" NC",()=>{
+    if(Object.values(gearWorn()).includes(item.id)||!confirm(coopText("Sell permanently for ","¿Vender definitivamente por ")+sale+" NC? "+(item.eventName||copy(def.name))))return;
     const index=gearBag().findIndex(i=>i.id===item.id);if(index<0)return;
-    gearBag().splice(index,1);progress.credits+=25;selectedGear=null;persist();renderChipFolder();wallet();
+    gearBag().splice(index,1);progress.credits+=sale;selectedGear=null;persist();renderChipFolder();wallet();
   }));
   tierDetails(actions,item.level,item.prestige,()=>{
     const price=50*item.level;
